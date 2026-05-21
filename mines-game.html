@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MINES — Crypto Casino</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --panel: #111827;
+    --card: #1a2235;
+    --border: #1e2d45;
+    --accent: #00e5ff;
+    --accent2: #00ff88;
+    --danger: #ff3d5a;
+    --gold: #ffd700;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --gem: #00e5ff;
+    --mine: #ff3d5a;
+    --tile-safe: #1e3a5f;
+    --tile-hover: #1e4a7a;
+    --tile-revealed: #0d2a47;
+    --tile-mine: #3d0a10;
+    --glow-accent: 0 0 20px rgba(0,229,255,0.4);
+    --glow-danger: 0 0 20px rgba(255,61,90,0.5);
+    --glow-gold: 0 0 20px rgba(255,215,0,0.4);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0,229,255,0.08) 0%, transparent 60%),
+      linear-gradient(180deg, #0a0e1a 0%, #070b14 100%);
+  }
+
+  header {
+    width: 100%;
+    max-width: 1100px;
+    padding: 20px 24px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .logo {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 1.6rem;
+    letter-spacing: 6px;
+    color: var(--accent);
+    text-shadow: var(--glow-accent);
+  }
+
+  .logo span { color: var(--danger); }
+
+  .balance-display {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 20px;
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+  }
+
+  .balance-display .bal-icon { font-size: 1.2rem; }
+  .balance-display .bal-label { color: var(--muted); font-size: 0.7rem; letter-spacing: 2px; font-family: 'Rajdhani', sans-serif; }
+  .balance-display .bal-amount { color: var(--gold); font-weight: 700; font-size: 1.1rem; text-shadow: var(--glow-gold); }
+
+  .main-layout {
+    display: flex;
+    gap: 24px;
+    padding: 28px 24px;
+    width: 100%;
+    max-width: 1100px;
+    align-items: flex-start;
+  }
+
+  /* ── LEFT PANEL ── */
+  .left-panel {
+    width: 280px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .panel-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+  }
+
+  .panel-label {
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .input-group { margin-bottom: 14px; }
+  .input-group label { display: block; font-size: 0.75rem; letter-spacing: 2px; color: var(--muted); margin-bottom: 6px; }
+
+  .num-input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .num-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(0,229,255,0.15);
+  }
+
+  .quick-btns { display: flex; gap: 6px; margin-top: 6px; }
+  .quick-btn {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: var(--muted);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 5px 0;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .quick-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+  .mine-selector { display: flex; flex-wrap: wrap; gap: 7px; }
+  .mine-opt {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    font-family: 'Orbitron', monospace;
+    font-size: 0.8rem;
+    padding: 6px 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .mine-opt.active, .mine-opt:hover {
+    background: rgba(255,61,90,0.15);
+    border-color: var(--danger);
+    color: var(--danger);
+    text-shadow: var(--glow-danger);
+  }
+
+  /* Multiplier display */
+  .mult-display {
+    text-align: center;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .mult-label { font-size: 0.65rem; letter-spacing: 3px; color: var(--muted); }
+  .mult-value {
+    font-family: 'Orbitron', monospace;
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--accent2);
+    text-shadow: 0 0 20px rgba(0,255,136,0.5);
+    margin: 4px 0;
+  }
+  .profit-value {
+    font-size: 0.9rem;
+    color: var(--gold);
+    font-family: 'Orbitron', monospace;
+  }
+
+  /* Probability bar */
+  .prob-bar-wrap { margin-top: 8px; }
+  .prob-bar-label { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted); margin-bottom: 5px; }
+  .prob-bar-track {
+    height: 6px;
+    background: var(--bg);
+    border-radius: 99px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .prob-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 99px;
+    transition: width 0.4s ease;
+    box-shadow: 0 0 8px rgba(0,255,136,0.6);
+  }
+
+  /* Buttons */
+  .btn-main {
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    border: none;
+    font-family: 'Orbitron', monospace;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-play {
+    background: linear-gradient(135deg, #00e5ff 0%, #006eff 100%);
+    color: #000;
+    box-shadow: 0 4px 20px rgba(0,229,255,0.35);
+  }
+  .btn-play:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,229,255,0.5); }
+  .btn-play:active:not(:disabled) { transform: translateY(0); }
+
+  .btn-cashout {
+    background: linear-gradient(135deg, #00ff88 0%, #00cc6a 100%);
+    color: #000;
+    box-shadow: 0 4px 20px rgba(0,255,136,0.35);
+  }
+  .btn-cashout:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,255,136,0.5); }
+
+  .btn-main:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+
+  /* ── GAME BOARD ── */
+  .right-panel { flex: 1; }
+
+  .board-wrap {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    position: relative;
+  }
+
+  .board-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 4px;
+    color: var(--muted);
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+
+  .tile {
+    aspect-ratio: 1;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--tile-safe);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.15s;
+    user-select: none;
+  }
+
+  .tile::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .tile:hover:not(.revealed):not(.disabled) {
+    background: var(--tile-hover);
+    border-color: rgba(0,229,255,0.4);
+    transform: scale(1.04);
+    box-shadow: 0 0 15px rgba(0,229,255,0.2);
+  }
+
+  .tile.revealed-gem {
+    background: linear-gradient(135deg, #0d2a47, #1a4a7a);
+    border-color: var(--gem);
+    box-shadow: 0 0 18px rgba(0,229,255,0.35);
+    cursor: default;
+    animation: gemReveal 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .tile.revealed-mine {
+    background: var(--tile-mine);
+    border-color: var(--mine);
+    box-shadow: 0 0 20px rgba(255,61,90,0.5);
+    cursor: default;
+    animation: mineReveal 0.3s ease-out;
+  }
+
+  .tile.show-all-mine {
+    background: rgba(40,5,10,0.8);
+    border-color: rgba(255,61,90,0.4);
+  }
+
+  .tile.disabled { cursor: default; }
+
+  @keyframes gemReveal {
+    0% { transform: scale(0.5) rotate(-10deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  @keyframes mineReveal {
+    0% { transform: scale(0.8); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+  }
+
+  /* Overlay for game end */
+  .board-overlay {
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(3px);
+    z-index: 10;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s;
+  }
+
+  .board-overlay.visible {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .overlay-win { background: rgba(0,20,10,0.85); }
+  .overlay-lose { background: rgba(20,0,5,0.85); }
+
+  .overlay-icon { font-size: 4rem; margin-bottom: 12px; }
+  .overlay-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.8rem;
+    font-weight: 900;
+    margin-bottom: 6px;
+  }
+  .overlay-win .overlay-title { color: var(--accent2); text-shadow: 0 0 30px rgba(0,255,136,0.6); }
+  .overlay-lose .overlay-title { color: var(--danger); text-shadow: var(--glow-danger); }
+  .overlay-sub {
+    font-size: 1.1rem;
+    color: var(--muted);
+    font-family: 'Orbitron', monospace;
+    margin-bottom: 20px;
+  }
+  .overlay-sub .amount { color: var(--gold); font-weight: 700; }
+
+  /* Stats row */
+  .stats-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .stat-box {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+
+  .stat-label { font-size: 0.65rem; letter-spacing: 2px; color: var(--muted); }
+  .stat-value {
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-top: 3px;
+  }
+  .stat-value.pos { color: var(--accent2); }
+  .stat-value.neg { color: var(--danger); }
+
+  /* History */
+  .history-panel {
+    margin-top: 16px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px 20px;
+  }
+
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 160px;
+    overflow-y: auto;
+  }
+  .history-list::-webkit-scrollbar { width: 4px; }
+  .history-list::-webkit-scrollbar-track { background: var(--bg); border-radius: 4px; }
+  .history-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .history-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.82rem;
+    animation: slideIn 0.3s ease-out;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .h-dot { width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; }
+  .h-dot.win { background: var(--accent2); box-shadow: 0 0 6px rgba(0,255,136,0.6); }
+  .h-dot.loss { background: var(--danger); box-shadow: var(--glow-danger); }
+  .h-info { display: flex; align-items: center; color: var(--muted); }
+  .h-mult { font-family: 'Orbitron', monospace; font-size: 0.78rem; color: var(--accent); }
+  .h-pnl { font-family: 'Orbitron', monospace; font-size: 0.82rem; }
+  .h-pnl.pos { color: var(--accent2); }
+  .h-pnl.neg { color: var(--danger); }
+
+  /* Pulse animation for active game */
+  @keyframes pulse-border {
+    0%, 100% { border-color: var(--border); }
+    50% { border-color: rgba(0,229,255,0.3); }
+  }
+  .game-active .board-wrap { animation: pulse-border 2s ease-in-out infinite; }
+
+  /* Responsive */
+  @media (max-width: 760px) {
+    .main-layout { flex-direction: column; }
+    .left-panel { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">MINE<span>S</span></div>
+  <div class="balance-display">
+    <span class="bal-icon">💰</span>
+    <div>
+      <div class="bal-label">BALANCE</div>
+      <div class="bal-amount" id="balanceDisplay">$1,000.00</div>
+    </div>
+  </div>
+</header>
+
+<div class="main-layout" id="gameWrapper">
+
+  <!-- LEFT PANEL -->
+  <div class="left-panel">
+
+    <!-- Bet -->
+    <div class="panel-box">
+      <div class="panel-label">BET AMOUNT</div>
+      <div class="input-group">
+        <input type="number" class="num-input" id="betInput" value="10" min="1" step="1">
+        <div class="quick-btns">
+          <button class="quick-btn" onclick="adjustBet(0.5)">½</button>
+          <button class="quick-btn" onclick="adjustBet(2)">2×</button>
+          <button class="quick-btn" onclick="setBetMax()">MAX</button>
+        </div>
+      </div>
+
+      <div class="panel-label">MINES COUNT</div>
+      <div class="mine-selector" id="mineSelector">
+        <div class="mine-opt active" data-val="1">1</div>
+        <div class="mine-opt" data-val="3">3</div>
+        <div class="mine-opt" data-val="5">5</div>
+        <div class="mine-opt" data-val="10">10</div>
+        <div class="mine-opt" data-val="15">15</div>
+        <div class="mine-opt" data-val="20">20</div>
+        <div class="mine-opt" data-val="24">24</div>
+      </div>
+    </div>
+
+    <!-- Multiplier -->
+    <div class="panel-box">
+      <div class="panel-label">CURRENT MULTIPLIER</div>
+      <div class="mult-display">
+        <div class="mult-label">NEXT GEM PAYOUT</div>
+        <div class="mult-value" id="multValue">1.00×</div>
+        <div class="profit-value" id="profitValue">+$0.00</div>
+      </div>
+      <div class="prob-bar-wrap">
+        <div class="prob-bar-label">
+          <span>WIN PROBABILITY</span>
+          <span id="probPct">100%</span>
+        </div>
+        <div class="prob-bar-track">
+          <div class="prob-bar-fill" id="probBar" style="width:100%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="panel-box" style="padding:16px; display:flex; flex-direction:column; gap:10px;">
+      <button class="btn-main btn-play" id="playBtn" onclick="startGame()">▶ PLAY</button>
+      <button class="btn-main btn-cashout" id="cashoutBtn" onclick="cashOut()" disabled>💎 CASH OUT</button>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-label">WINS</div>
+        <div class="stat-value pos" id="statWins">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">LOSSES</div>
+        <div class="stat-value neg" id="statLoss">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">P&L</div>
+        <div class="stat-value" id="statPnl">$0</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+    <div class="board-wrap" id="boardWrap">
+      <div class="board-title">SELECT A TILE TO REVEAL</div>
+
+      <!-- Game Over Overlays -->
+      <div class="board-overlay overlay-lose" id="overlayLose">
+        <div class="overlay-icon">💣</div>
+        <div class="overlay-title">GAME OVER</div>
+        <div class="overlay-sub">You hit a mine. Lost <span class="amount" id="loseAmount"></span></div>
+        <button class="btn-main btn-play" style="width:200px" onclick="resetBoard()">TRY AGAIN</button>
+      </div>
+      <div class="board-overlay overlay-win" id="overlayWin">
+        <div class="overlay-icon">💎</div>
+        <div class="overlay-title">CASHED OUT!</div>
+        <div class="overlay-sub">You won <span class="amount" id="winAmount"></span></div>
+        <button class="btn-main btn-cashout" style="width:200px" onclick="resetBoard()">PLAY AGAIN</button>
+      </div>
+
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <!-- History -->
+    <div class="history-panel">
+      <div class="panel-label" style="margin-bottom:10px;">RECENT ROUNDS</div>
+      <div class="history-list" id="historyList">
+        <div style="color:var(--muted);font-size:0.8rem;text-align:center;padding:12px;">No rounds played yet</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ── GAME STATE ──
+  const GRID_SIZE = 25;
+  let balance = 1000;
+  let gameActive = false;
+  let minePositions = new Set();
+  let revealedTiles = new Set();
+  let currentBet = 0;
+  let selectedMines = 1;
+  let stats = { wins: 0, losses: 0, pnl: 0 };
+  let historyData = [];
+
+  // ── MATH ──
+  function combination(n, k) {
+    if (k > n) return 0;
+    if (k === 0 || k === n) return 1;
+    let result = 1;
+    for (let i = 0; i < k; i++) {
+      result = result * (n - i) / (i + 1);
+    }
+    return result;
+  }
+
+  // Probability of surviving `revealed` picks given `mines` mines in 25 tiles
+  function survivalProb(revealed, mines) {
+    let prob = 1;
+    for (let i = 0; i < revealed; i++) {
+      prob *= (GRID_SIZE - mines - i) / (GRID_SIZE - i);
+    }
+    return prob;
+  }
+
+  // House-edge multiplier
+  function calcMultiplier(revealed, mines) {
+    if (revealed === 0) return 1.0;
+    const prob = survivalProb(revealed, mines);
+    if (prob <= 0) return 0;
+    return Math.max(1.0, (1 / prob) * 0.97); // 3% house edge
+  }
+
+  function nextTileProb(revealed, mines) {
+    const safe = GRID_SIZE - mines - revealed;
+    const remaining = GRID_SIZE - revealed;
+    if (remaining <= 0) return 0;
+    return safe / remaining;
+  }
+
+  // ── UI HELPERS ──
+  function fmt(n) { return '$' + Math.abs(n).toFixed(2); }
+  function fmtSigned(n) { return (n >= 0 ? '+' : '-') + fmt(n); }
+
+  function updateBalance() {
+    document.getElementById('balanceDisplay').textContent = '$' + balance.toFixed(2);
+  }
+
+  function updateMultiplierDisplay() {
+    const revealed = revealedTiles.size;
+    const mult = calcMultiplier(revealed, selectedMines);
+    const profit = currentBet * mult - currentBet;
+
+    document.getElementById('multValue').textContent = mult.toFixed(2) + '×';
+    document.getElementById('profitValue').textContent = '+' + fmt(profit);
+
+    // Next tile probability
+    const prob = nextTileProb(revealed, selectedMines) * 100;
+    document.getElementById('probPct').textContent = prob.toFixed(1) + '%';
+    document.getElementById('probBar').style.width = prob + '%';
+  }
+
+  function updateStats() {
+    document.getElementById('statWins').textContent = stats.wins;
+    document.getElementById('statLoss').textContent = stats.losses;
+    const pnlEl = document.getElementById('statPnl');
+    pnlEl.textContent = fmtSigned(stats.pnl);
+    pnlEl.className = 'stat-value ' + (stats.pnl >= 0 ? 'pos' : 'neg');
+  }
+
+  // ── MINE SELECTOR ──
+  document.querySelectorAll('.mine-opt').forEach(el => {
+    el.addEventListener('click', () => {
+      if (gameActive) return;
+      document.querySelectorAll('.mine-opt').forEach(e => e.classList.remove('active'));
+      el.classList.add('active');
+      selectedMines = parseInt(el.dataset.val);
+      updateMultiplierDisplay();
+    });
+  });
+
+  // ── BET CONTROLS ──
+  function adjustBet(factor) {
+    const input = document.getElementById('betInput');
+    let v = parseFloat(input.value) * factor;
+    v = Math.max(1, Math.min(balance, Math.round(v * 100) / 100));
+    input.value = v.toFixed(2);
+  }
+  function setBetMax() {
+    document.getElementById('betInput').value = balance.toFixed(2);
+  }
+
+  // ── BUILD GRID ──
+  function buildGrid() {
+    const grid = document.getElementById('grid');
+    grid.innerHTML = '';
+    for (let i = 0; i < GRID_SIZE; i++) {
+      const tile = document.createElement('div');
+      tile.className = 'tile';
+      tile.dataset.index = i;
+      tile.innerHTML = '<span class="tile-icon">💎</span>';
+      tile.querySelector('.tile-icon').style.opacity = '0';
+      tile.addEventListener('click', () => onTileClick(i));
+      grid.appendChild(tile);
+    }
+  }
+
+  function getTile(i) { return document.querySelector(`.tile[data-index="${i}"]`); }
+
+  // ── GAME FLOW ──
+  function startGame() {
+    const betVal = parseFloat(document.getElementById('betInput').value);
+    if (isNaN(betVal) || betVal < 1) { alert('Min bet is $1'); return; }
+    if (betVal > balance) { alert('Insufficient balance!'); return; }
+
+    currentBet = betVal;
+    balance -= currentBet;
+    updateBalance();
+
+    // Place mines randomly
+    minePositions = new Set();
+    while (minePositions.size < selectedMines) {
+      minePositions.add(Math.floor(Math.random() * GRID_SIZE));
+    }
+    revealedTiles = new Set();
+    gameActive = true;
+
+    buildGrid();
+    document.getElementById('playBtn').disabled = true;
+    document.getElementById('cashoutBtn').disabled = false;
+    document.getElementById('betInput').disabled = true;
+    document.querySelectorAll('.mine-opt').forEach(e => e.style.pointerEvents = 'none');
+    document.getElementById('gameWrapper').classList.add('game-active');
+    document.getElementById('overlayLose').classList.remove('visible');
+    document.getElementById('overlayWin').classList.remove('visible');
+
+    updateMultiplierDisplay();
+  }
+
+  function onTileClick(index) {
+    if (!gameActive) return;
+    if (revealedTiles.has(index)) return;
+
+    const tile = getTile(index);
+
+    if (minePositions.has(index)) {
+      // MINE HIT
+      tile.querySelector('.tile-icon').textContent = '💣';
+      tile.querySelector('.tile-icon').style.opacity = '1';
+      tile.classList.add('revealed-mine');
+
+      // Reveal all mines
+      setTimeout(() => {
+        minePositions.forEach(mi => {
+          if (mi !== index) {
+            const mt = getTile(mi);
+            mt.querySelector('.tile-icon').textContent = '💣';
+            mt.querySelector('.tile-icon').style.opacity = '1';
+            mt.classList.add('show-all-mine');
+          }
+        });
+      }, 300);
+
+      gameActive = false;
+      endGame(false);
+    } else {
+      // SAFE
+      revealedTiles.add(index);
+      tile.querySelector('.tile-icon').style.opacity = '1';
+      tile.classList.add('revealed-gem');
+      updateMultiplierDisplay();
+
+      // Auto cashout if all safe tiles revealed
+      const safeTiles = GRID_SIZE - selectedMines;
+      if (revealedTiles.size >= safeTiles) {
+        setTimeout(() => cashOut(), 400);
+      }
+    }
+  }
+
+  function cashOut() {
+    if (!gameActive) return;
+    const mult = calcMultiplier(revealedTiles.size, selectedMines);
+    const payout = currentBet * mult;
+    balance += payout;
+    updateBalance();
+    gameActive = false;
+
+    stats.wins++;
+    stats.pnl += (payout - currentBet);
+    updateStats();
+    addHistory(true, mult, payout - currentBet);
+
+    document.getElementById('winAmount').textContent = fmt(payout);
+    document.getElementById('overlayWin').classList.add('visible');
+    document.getElementById('cashoutBtn').disabled = true;
+  }
+
+  function endGame(won) {
+    document.getElementById('cashoutBtn').disabled = true;
+    document.getElementById('gameWrapper').classList.remove('game-active');
+
+    if (!won) {
+      stats.losses++;
+      stats.pnl -= currentBet;
+      updateStats();
+      addHistory(false, 0, -currentBet);
+
+      document.getElementById('loseAmount').textContent = fmt(currentBet);
+      setTimeout(() => document.getElementById('overlayLose').classList.add('visible'), 600);
+    }
+  }
+
+  function resetBoard() {
+    document.getElementById('overlayLose').classList.remove('visible');
+    document.getElementById('overlayWin').classList.remove('visible');
+    document.getElementById('playBtn').disabled = false;
+    document.getElementById('cashoutBtn').disabled = true;
+    document.getElementById('betInput').disabled = false;
+    document.querySelectorAll('.mine-opt').forEach(e => e.style.pointerEvents = '');
+    document.getElementById('gameWrapper').classList.remove('game-active');
+    buildGrid();
+    updateMultiplierDisplay();
+  }
+
+  // ── HISTORY ──
+  function addHistory(won, mult, pnl) {
+    historyData.unshift({ won, mult, pnl, bet: currentBet, mines: selectedMines });
+    if (historyData.length > 20) historyData.pop();
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const list = document.getElementById('historyList');
+    if (historyData.length === 0) {
+      list.innerHTML = '<div style="color:var(--muted);font-size:0.8rem;text-align:center;padding:12px;">No rounds played yet</div>';
+      return;
+    }
+    list.innerHTML = historyData.map(h => `
+      <div class="history-item">
+        <div class="h-info">
+          <div class="h-dot ${h.won ? 'win' : 'loss'}"></div>
+          <span style="margin-right:10px;">${h.won ? '💎' : '💣'} ${h.mines} mine${h.mines>1?'s':''} · Bet ${fmt(h.bet)}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          ${h.won ? `<span class="h-mult">${h.mult.toFixed(2)}×</span>` : ''}
+          <span class="h-pnl ${h.pnl >= 0 ? 'pos' : 'neg'}">${fmtSigned(h.pnl)}</span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ── INIT ──
+  buildGrid();
+  updateMultiplierDisplay();
+  updateStats();
+</script>
+</body>
+</html>
